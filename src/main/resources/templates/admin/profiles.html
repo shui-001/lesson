@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全部健康档案</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div class="page-title page-title-panel mb-3">
+        <div>
+            <p class="eyebrow">All Profiles</p>
+            <h1 class="h3 mb-0">全部健康档案</h1>
+            <p class="text-secondary mb-0">查看所有用户创建的健康档案，普通用户仍只能维护自己的档案。</p>
+        </div>
+        <a class="btn btn-outline-success" th:href="@{/admin}">返回后台</a>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>所属用户</th><th>档案名称</th><th>性别</th><th>年龄</th><th>身高/体重</th><th>疾病</th><th>创建时间</th></tr></thead>
+                <tbody>
+                <tr th:each="profile : ${profiles}">
+                    <td th:text="${profile.ownerUsername}"></td>
+                    <td><strong th:text="${profile.profileName}"></strong></td>
+                    <td th:text="${profile.gender}"></td>
+                    <td th:text="${profile.age}"></td>
+                    <td th:text="${profile.heightCm + 'cm / ' + profile.weightKg + 'kg'}"></td>
+                    <td th:text="${profile.diseases}"></td>
+                    <td th:text="${#temporals.format(profile.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(profiles)}"><h3>暂无健康档案</h3><p>用户创建档案后会显示在这里。</p></div>
+    </div>
+</main>
+</body>
+</html>

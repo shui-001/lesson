@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>推荐历史</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div class="page-title page-title-panel mb-3">
+        <div>
+            <p class="eyebrow">Recommendation History</p>
+            <h1 class="h3 mb-0">推荐历史</h1>
+            <p class="text-secondary mb-0">保存每次生成的饮食建议，便于回看指标、疾病类型、生成时间和完整食谱方案。</p>
+        </div>
+        <a class="btn btn-success" th:href="@{/recommendations}">生成新推荐</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>姓名</th><th>疾病</th><th>指标</th><th>生成时间</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="record : ${records}">
+                    <td th:text="${record.patientName}"></td>
+                    <td th:text="${record.diseases}"></td>
+                    <td class="small" th:text="${record.indicators}"></td>
+                    <td th:text="${#temporals.format(record.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-success" th:href="@{/records/{id}(id=${record.id})}">详情</a>
+                        <form class="d-inline" th:action="@{/records/{id}/delete(id=${record.id})}" method="post" onsubmit="return confirm('确定要删除该推荐记录吗？')">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(records)}">
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <h3>暂无推荐记录</h3>
+                            <p>录入健康指标或选择健康档案后，可以生成第一条饮食推荐并在这里查看详情。</p>
+                            <a class="btn btn-outline-success" th:href="@{/recommendations}">生成第一条推荐</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

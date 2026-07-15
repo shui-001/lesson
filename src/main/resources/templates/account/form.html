@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户信息</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4 narrow-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="card">
+        <div class="card-body">
+            <div class="form-intro">
+                <p class="eyebrow">Account</p>
+                <h1 class="h4">用户信息维护</h1>
+                <p>维护当前登录账号的姓名和联系方式，必要时可进入修改密码页面更新登录凭证。</p>
+            </div>
+            <form th:action="@{/account}" th:object="${user}" method="post">
+                <label class="form-label">用户名</label>
+                <input class="form-control mb-3" th:field="*{username}" readonly>
+                <label class="form-label">姓名</label>
+                <input class="form-control mb-3" th:field="*{realName}">
+                <label class="form-label">电话</label>
+                <input class="form-control mb-3" th:field="*{phone}">
+                <button class="btn btn-success" type="submit">保存</button>
+                <a th:href="@{/account/password}" class="btn btn-outline-secondary ms-2">修改密码</a>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全部指标记录</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div class="page-title page-title-panel mb-3">
+        <div>
+            <p class="eyebrow">All Indicators</p>
+            <h1 class="h3 mb-0">全部指标记录</h1>
+            <p class="text-secondary mb-0">查看所有用户录入的血糖、血压、血脂、尿酸、身高体重和 BMI 数据。</p>
+        </div>
+        <a class="btn btn-outline-success" th:href="@{/admin}">返回后台</a>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>所属用户</th><th>日期</th><th>血糖</th><th>血压</th><th>血脂</th><th>尿酸</th><th>BMI</th><th>备注</th></tr></thead>
+                <tbody>
+                <tr th:each="record : ${records}">
+                    <td th:text="${record.ownerUsername}"></td>
+                    <td th:text="${record.recordDate}"></td>
+                    <td th:text="${record.fastingGlucose != null ? record.fastingGlucose + ' mmol/L' : '-'}"></td>
+                    <td><span th:text="${record.systolicPressure != null ? record.systolicPressure : '-'}"></span>/<span th:text="${record.diastolicPressure != null ? record.diastolicPressure : '-'}"></span></td>
+                    <td>
+                        <span th:text="${record.totalCholesterol != null ? '胆固醇 ' + record.totalCholesterol : '胆固醇 -'}"></span><br>
+                        <span class="text-secondary small" th:text="${record.triglyceride != null ? '甘油三酯 ' + record.triglyceride : '甘油三酯 -'}"></span>
+                    </td>
+                    <td th:text="${record.uricAcid != null ? record.uricAcid + ' umol/L' : '-'}"></td>
+                    <td th:text="${record.bmi() != null ? #numbers.formatDecimal(record.bmi(), 1, 1) : '-'}"></td>
+                    <td class="small text-secondary" th:text="${record.note}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(records)}"><h3>暂无指标记录</h3><p>用户录入指标后会显示在这里。</p></div>
+    </div>
+</main>
+</body>
+</html>

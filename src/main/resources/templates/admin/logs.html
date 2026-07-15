@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>操作日志</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div class="page-title page-title-panel mb-3">
+        <div>
+            <p class="eyebrow">Operation Logs</p>
+            <h1 class="h3 mb-0" th:text="${user != null ? user.username + ' 的操作日志' : '操作日志'}">操作日志</h1>
+            <p class="text-secondary mb-0">记录登录、注册、角色调整、档案、指标、推荐和食物库维护等关键操作。</p>
+        </div>
+        <div class="hero-actions">
+            <a class="btn btn-outline-success" th:href="@{/admin/users}">用户管理</a>
+            <a class="btn btn-outline-secondary" th:href="@{/admin}">返回后台</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>时间</th>
+                    <th>操作者</th>
+                    <th>角色</th>
+                    <th>动作</th>
+                    <th>对象</th>
+                    <th>详情</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                    <td>
+                        <a th:href="@{/admin/users/{id}/logs(id=${log.operatorId})}" th:text="${log.operatorUsername}">用户</a>
+                    </td>
+                    <td><span class="badge text-bg-light" th:text="${log.operatorRole}"></span></td>
+                    <td><strong th:text="${log.action}"></strong></td>
+                    <td>
+                        <span th:text="${log.targetType}"></span>
+                        <span class="text-secondary small" th:if="${log.targetId != null}" th:text="'#' + ${log.targetId}"></span>
+                    </td>
+                    <td class="text-secondary small" th:text="${log.detail}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(logs)}">
+            <h3>暂无操作日志</h3>
+            <p>用户或管理员完成关键操作后，会在这里显示记录。</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

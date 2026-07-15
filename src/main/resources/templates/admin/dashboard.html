@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div class="page-title page-title-panel mb-3">
+        <div>
+            <p class="eyebrow">Admin Console</p>
+            <h1 class="h3 mb-0">管理后台</h1>
+            <p class="text-secondary mb-0">管理员可查看全站用户、健康档案、指标记录、推荐历史，并统一维护食物库和规则说明。</p>
+        </div>
+        <div class="hero-actions">
+            <a class="btn btn-outline-success" th:href="@{/admin/memberships}">会员中心</a>
+            <a class="btn btn-success" th:href="@{/admin/users}">用户管理</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3"><div class="summary-card"><span>用户数量</span><strong th:text="${userCount}">0</strong><p>系统注册账号总数。</p></div></div>
+        <div class="col-md-3"><div class="summary-card"><span>健康档案</span><strong th:text="${profileCount}">0</strong><p>全部用户创建的档案。</p></div></div>
+        <div class="col-md-3"><div class="summary-card"><span>指标记录</span><strong th:text="${indicatorCount}">0</strong><p>全部用户录入的指标。</p></div></div>
+        <div class="col-md-3"><div class="summary-card"><span>推荐记录</span><strong th:text="${recordCount}">0</strong><p>已生成的饮食推荐。</p></div></div>
+        <div class="col-md-3"><div class="summary-card"><span>待确认会员</span><strong th:text="${pendingMembershipCount}">0</strong><p>用户已支付待管理员确认。</p></div></div>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card"><h3>用户管理</h3><p>查看账号信息，调整普通用户和管理员角色。</p><a class="feature-link" th:href="@{/admin/users}">进入管理</a></div>
+        <div class="feature-card"><h3>会员中心</h3><p>确认用户已支付并开通饮食推荐会员权限。</p><a class="feature-link" th:href="@{/admin/memberships}">处理申请</a></div>
+        <div class="feature-card"><h3>全部健康档案</h3><p>查看所有用户维护的基础档案，用于管理数据完整性。</p><a class="feature-link" th:href="@{/admin/profiles}">查看档案</a></div>
+        <div class="feature-card"><h3>全部指标记录</h3><p>查看全站血糖、血压、血脂、尿酸和 BMI 记录。</p><a class="feature-link" th:href="@{/admin/indicators}">查看指标</a></div>
+        <div class="feature-card"><h3>全部推荐历史</h3><p>查看所有用户生成的饮食推荐记录和指标摘要。</p><a class="feature-link" th:href="@{/admin/records}">查看历史</a></div>
+        <div class="feature-card"><h3>食物库维护</h3><p>统一新增、编辑和删除食物，普通用户仅可浏览筛选。</p><a class="feature-link" th:href="@{/foods}">维护食物库</a></div>
+        <div class="feature-card"><h3>疾病与规则</h3><p>查看当前支持疾病类型和关键推荐阈值说明。</p><a class="feature-link" th:href="@{/admin/rules}">查看规则</a></div>
+        <div class="feature-card"><h3>操作日志</h3><p>查看用户和管理员在系统内执行的关键操作。</p><a class="feature-link" th:href="@{/admin/logs}">查看日志</a></div>
+    </div>
+</main>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

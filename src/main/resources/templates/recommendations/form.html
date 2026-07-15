@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>饮食推荐</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div id="recommendationGeneratingOverlay" class="recommendation-generating-overlay d-none" role="status" aria-live="polite">
+    <div class="recommendation-generating-dialog"><div class="spinner-border text-success" aria-hidden="true"></div><p>正在生成个性化饮食方案</p></div>
+</div>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container-fluid recommendation-page py-4">
+    <div class="page-title page-title-panel mb-3">
+        <div>
+            <p class="eyebrow">Recommendation</p>
+            <h1 class="h3">生成饮食推荐</h1>
+            <p class="text-secondary mb-0">输入检查指标，系统将生成饮食禁忌、推荐原则和一周食谱模板。</p>
+        </div>
+        <div class="hero-actions">
+            <a class="btn btn-outline-success" th:href="@{/recommendations(useLatestIndicator=true)}">带入最近指标</a>
+            <a class="btn btn-outline-secondary" th:href="@{/records}">查看历史</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="alert alert-warning app-alert">本系统结果仅作健康饮食参考，不能替代医生或营养师建议。</div>
+    <div class="row g-4 justify-content-center">
+        <div th:class="${result != null} ? 'col-xl-5 col-lg-5' : 'col-xl-8 col-lg-10'">
+            <div class="card form-card">
+                <div class="card-body">
+                    <div class="form-intro">
+                        <p class="eyebrow">Input</p>
+                        <h2 class="h5">推荐参数</h2>
+                        <p>选择健康档案或手动录入指标，系统会根据慢性病类型和异常指标生成饮食建议。</p>
+                    </div>
+                    <form th:action="@{/recommendations}" th:object="${request}" method="post">
+                        <label class="form-label">关联健康档案</label>
+                        <select class="form-select mb-3" th:field="*{profileId}">
+                            <option value="">不关联</option>
+                            <option th:each="profile : ${profiles}" th:value="${profile.id}" th:text="${profile.profileName}"></option>
+                        </select>
+                        <label class="form-label">姓名</label>
+                        <input class="form-control mb-3" th:field="*{patientName}">
+
+                        <label class="form-label">慢性病类型</label>
+                        <div class="disease-box mb-3">
+                            <label class="form-check" th:each="disease : ${diseases}">
+                                <input class="form-check-input" type="checkbox" th:field="*{diseases}" th:value="${disease.code()}">
+                                <span class="form-check-label" th:text="${disease.label()}"></span>
+                            </label>
+                        </div>
+
+                        <label class="form-label">空腹血糖 mmol/L</label>
+                        <input class="form-control mb-2" type="number" step="0.1" th:field="*{fastingGlucose}">
+                        <label class="form-label">糖化血红蛋白 %</label>
+                        <input class="form-control mb-2" type="number" step="0.1" th:field="*{hba1c}">
+                        <label class="form-label">收缩压 mmHg</label>
+                        <input class="form-control mb-2" type="number" th:field="*{systolicPressure}">
+                        <label class="form-label">舒张压 mmHg</label>
+                        <input class="form-control mb-2" type="number" th:field="*{diastolicPressure}">
+                        <label class="form-label">总胆固醇 mmol/L</label>
+                        <input class="form-control mb-2" type="number" step="0.1" th:field="*{totalCholesterol}">
+                        <label class="form-label">甘油三酯 mmol/L</label>
+                        <input class="form-control mb-2" type="number" step="0.1" th:field="*{triglyceride}">
+                        <label class="form-label">尿酸 umol/L</label>
+                        <input class="form-control mb-2" type="number" step="1" th:field="*{uricAcid}">
+                        <label class="form-label">身高 cm</label>
+                        <input class="form-control mb-2" type="number" step="0.1" th:field="*{heightCm}">
+                        <label class="form-label">体重 kg</label>
+                        <input class="form-control mb-2" type="number" step="0.1" th:field="*{weightKg}">
+                        <label class="form-label">口味偏好</label>
+                        <input class="form-control mb-3" th:field="*{preference}" placeholder="例如：少辣、偏素">
+                        <button class="btn btn-success w-100" type="submit">生成并保存</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-7 col-lg-7" th:if="${result != null}">
+            <div class="alert alert-info app-alert mb-3" th:if="${result.generationSource != null}">
+                <span th:if="${result.generationSource == 'DEEPSEEK'}">本次方案由 DeepSeek 智能生成。</span>
+                <span th:if="${result.generationSource == 'LOCAL_RULES'}">DeepSeek 暂不可用，本次使用本地规则生成方案。</span>
+            </div>
+            <div class="row g-3 mb-3" th:if="${result.healthSummary != null}">
+                <div class="col-md-4">
+                    <div class="summary-card" th:classappend="| risk-${result.healthSummary.riskLevel}|">
+                        <span>风险等级</span>
+                        <strong th:text="${result.healthSummary.riskLabel}">低风险</strong>
+                        <p th:text="${result.healthSummary.advice}">建议说明</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="summary-card">
+                        <span>异常指标</span>
+                        <strong th:text="${result.healthSummary.abnormalCount} + ' 项'">0 项</strong>
+                        <p>根据本次录入的血糖、血压、血脂和尿酸指标判断。</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="summary-card">
+                        <span>BMI 状态</span>
+                        <strong th:if="${result.healthSummary.hasBmi()}" th:text="${#numbers.formatDecimal(result.healthSummary.bmi, 1, 1)} + ' · ' + ${result.healthSummary.bmiLabel}">22.0 · 正常</strong>
+                        <strong th:if="${!result.healthSummary.hasBmi()}">未计算</strong>
+                        <p>填写身高和体重后可自动评估体重状态。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Chart</p>
+                            <h2 class="h5">指标可视化</h2>
+                        </div>
+                    </div>
+                    <canvas id="indicatorChart" height="120"></canvas>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card h-100 info-card"><div class="card-body">
+                        <h2 class="h5">指标解读</h2>
+                        <ul><li th:each="item : ${result.indicatorWarnings}" th:text="${item}"></li></ul>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 info-card"><div class="card-body">
+                        <h2 class="h5">饮食禁忌</h2>
+                        <ul><li th:each="item : ${result.restrictions}" th:text="${item}"></li></ul>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 info-card"><div class="card-body">
+                        <h2 class="h5">推荐食物</h2>
+                        <ul><li th:each="item : ${result.recommendedFoods}" th:text="${item}"></li></ul>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 info-card"><div class="card-body">
+                        <h2 class="h5">饮食原则</h2>
+                        <ul><li th:each="item : ${result.principles}" th:text="${item}"></li></ul>
+                    </div></div>
+                </div>
+            </div>
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h2 class="h5">一周食谱模板</h2>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>日期</th><th>早餐</th><th>午餐</th><th>晚餐</th><th>加餐</th></tr></thead>
+                            <tbody>
+                            <tr th:each="day : ${result.weeklyPlan}">
+                                <td th:text="${day.day()}"></td>
+                                <td th:text="${day.breakfast()}"></td>
+                                <td th:text="${day.lunch()}"></td>
+                                <td th:text="${day.dinner()}"></td>
+                                <td th:text="${day.snack()}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script th:src="@{/vendor/chart/chart.umd.min.js}"></script>
+<script th:inline="javascript">
+    document.querySelector('form[action$="/recommendations"]')?.addEventListener('submit', function () {
+        const button = this.querySelector('button[type="submit"]');
+        if (!this.checkValidity() || button.disabled) return;
+        button.disabled = true;
+        document.getElementById('recommendationGeneratingOverlay').classList.remove('d-none');
+    });
+    const chartEl = document.getElementById('indicatorChart');
+    if (chartEl) {
+        new Chart(chartEl, {
+            type: 'bar',
+            data: {
+                labels: ['空腹血糖', '糖化血红蛋白', '收缩压', '舒张压', '总胆固醇', '甘油三酯', '尿酸'],
+                datasets: [{
+                    label: '本次输入指标',
+                    data: [
+                        [[${request.fastingGlucose ?: 0}]],
+                        [[${request.hba1c ?: 0}]],
+                        [[${request.systolicPressure ?: 0}]],
+                        [[${request.diastolicPressure ?: 0}]],
+                        [[${request.totalCholesterol ?: 0}]],
+                        [[${request.triglyceride ?: 0}]],
+                        [[${request.uricAcid ?: 0}]]
+                    ],
+                    backgroundColor: '#2f7d62'
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    }
+</script>
+</body>
+</html>

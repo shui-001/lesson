@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>推荐详情</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="d-flex gap-2 mb-3">
+        <a th:href="@{/records}" class="btn btn-outline-secondary">返回历史</a>
+        <form th:action="@{/records/{id}/delete(id=${record.id})}" method="post" onsubmit="return confirm('确定要删除该推荐记录吗？')">
+            <button class="btn btn-outline-danger" type="submit">删除此记录</button>
+        </form>
+    </div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <p class="eyebrow">Recommendation Detail</p>
+            <h1 class="h4" th:text="${record.patientName}">推荐详情</h1>
+            <p class="text-secondary">本页展示该次推荐使用的疾病类型、关键指标、饮食禁忌、饮食原则和一周食谱。</p>
+            <p class="text-secondary mb-1" th:text="${record.diseases}"></p>
+            <p class="small mb-0" th:text="${record.indicators}"></p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h5">饮食禁忌</h2>
+                <pre class="text-pre" th:text="${record.restrictions}"></pre>
+            </div></div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h5">饮食原则</h2>
+                <pre class="text-pre" th:text="${record.principles}"></pre>
+            </div></div>
+        </div>
+    </div>
+    <div class="card mt-3">
+        <div class="card-body">
+            <h2 class="h5">食谱明细</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>日期</th><th>早餐</th><th>午餐</th><th>晚餐</th><th>加餐</th></tr></thead>
+                    <tbody>
+                    <tr th:each="day : ${mealDays}">
+                        <td th:text="${day.dayName}"></td>
+                        <td th:text="${day.breakfast}"></td>
+                        <td th:text="${day.lunch}"></td>
+                        <td th:text="${day.dinner}"></td>
+                        <td th:text="${day.snack}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 健康问答</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}"><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4 health-chat-page">
+    <div class="page-title page-title-panel mb-3"><div><p class="eyebrow">Personal Health AI</p><h1 class="h3">AI 健康问答</h1><p class="text-secondary mb-0">结合你的健康档案、最近指标和饮食推荐，提供日常健康管理建议。</p></div><form th:action="@{/health-chat/clear}" method="post" th:if="${!#lists.isEmpty(messages)}"><button class="btn btn-outline-secondary" type="submit">清空历史</button></form></div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="alert app-alert mb-3">AI 回答仅用于健康管理参考，不替代医生诊断、治疗或用药指导；紧急不适请及时就医。</div>
+    <section class="chat-thread" id="chatThread">
+        <div class="chat-empty" th:if="${#lists.isEmpty(messages)}"><strong>从一个健康问题开始</strong><span>例如：我的尿酸偏高，晚餐可以怎么安排？</span></div>
+        <article class="chat-message" th:each="item : ${messages}" th:classappend="${item.role == 'USER'} ? ' chat-message-user' : ' chat-message-ai'"><div class="chat-message-meta"><span th:text="${item.role == 'USER'} ? '我' : '健康助手'">健康助手</span><small th:text="${#temporals.format(item.createdAt, 'MM-dd HH:mm')}">07-15 10:00</small></div><p th:text="${item.content}">回答内容</p><small class="chat-fallback" th:if="${item.source == 'FALLBACK'}">当前为降级提示，未调用成功的 AI 回答。</small></article>
+    </section>
+    <form class="chat-composer" th:action="@{/health-chat}" method="post" id="healthChatForm"><label class="visually-hidden" for="question">健康问题</label><textarea class="form-control" id="question" name="question" rows="3" maxlength="500" required placeholder="输入健康或饮食问题，例如：血糖偏高时晚餐怎么搭配？"></textarea><div class="chat-composer-actions"><span class="text-secondary small">将自动参考你的本人档案、最新指标和最近推荐。</span><button class="btn btn-success" type="submit" id="healthChatSubmit">发送提问</button></div></form>
+</main>
+<div class="recommendation-generating-overlay d-none" id="healthChatGeneratingOverlay" aria-live="polite"><div class="generating-panel"><div class="spinner-border text-success" role="status"></div><strong>正在生成健康建议</strong><span>正在结合你的健康信息请求 AI 回答</span></div></div>
+<script>document.getElementById('healthChatForm').addEventListener('submit', function () { document.getElementById('healthChatSubmit').disabled = true; document.getElementById('healthChatGeneratingOverlay').classList.remove('d-none'); });</script>
+</body></html>

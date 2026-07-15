@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食物表单</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4 narrow-page">
+    <div class="card">
+        <div class="card-body">
+            <div class="form-intro">
+                <p class="eyebrow">Food Form</p>
+                <h1 class="h4">食物信息</h1>
+                <p>维护食物分类、适宜或禁忌疾病和营养标签，推荐模块会根据这些信息筛选可用食材。</p>
+            </div>
+            <form th:action="@{/foods}" th:object="${food}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <label class="form-label">名称</label>
+                <input class="form-control mb-3" th:field="*{name}" required>
+                <label class="form-label">分类</label>
+                <input class="form-control mb-3" th:field="*{category}" placeholder="主食/蔬菜/肉蛋奶/水果">
+                <label class="form-label">适宜疾病</label>
+                <input class="form-control mb-3" th:field="*{suitableDiseases}" placeholder="糖尿病,高血压">
+                <label class="form-label">禁忌疾病</label>
+                <input class="form-control mb-3" th:field="*{forbiddenDiseases}" placeholder="痛风">
+                <label class="form-label">营养标签</label>
+                <input class="form-control mb-3" th:field="*{nutritionTags}" placeholder="低脂,低盐,高纤维">
+                <label class="form-label">建议</label>
+                <textarea class="form-control mb-3" th:field="*{suggestion}" rows="3"></textarea>
+                <button class="btn btn-success" type="submit">保存</button>
+                <a class="btn btn-outline-secondary" th:href="@{/foods}">返回</a>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

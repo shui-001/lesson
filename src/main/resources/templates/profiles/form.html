@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康档案表单</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4 narrow-page">
+    <div class="card">
+        <div class="card-body">
+            <div class="form-intro">
+                <p class="eyebrow">Profile Form</p>
+                <h1 class="h4">健康档案</h1>
+                <p>填写患者基本情况和慢性病类型，系统会在生成饮食推荐时自动读取这些资料。</p>
+            </div>
+            <form th:action="@{/profiles}" th:object="${profile}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <label class="form-label">档案名称</label>
+                <input class="form-control mb-3" th:field="*{profileName}" required>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">性别</label>
+                        <select class="form-select mb-3" th:field="*{gender}">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">年龄</label>
+                        <input class="form-control mb-3" type="number" th:field="*{age}">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">身高 cm</label>
+                        <input class="form-control mb-3" type="number" step="0.1" th:field="*{heightCm}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">体重 kg</label>
+                        <input class="form-control mb-3" type="number" step="0.1" th:field="*{weightKg}">
+                    </div>
+                </div>
+                <label class="form-label">慢性病类型</label>
+                <div class="disease-box mb-3">
+                    <label class="form-check form-check-inline" th:each="disease : ${diseases}">
+                        <input class="form-check-input" type="checkbox" name="diseaseList" th:value="${disease.code()}"
+                               th:checked="${profile.diseaseList().contains(disease.code())}">
+                        <span class="form-check-label" th:text="${disease.label()}"></span>
+                    </label>
+                </div>
+                <label class="form-label">备注</label>
+                <textarea class="form-control mb-3" th:field="*{note}" rows="3"></textarea>
+                <button class="btn btn-success" type="submit">保存</button>
+                <a class="btn btn-outline-secondary" th:href="@{/profiles}">返回</a>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

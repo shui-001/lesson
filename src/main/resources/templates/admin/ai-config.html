@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 配置</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}"><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div class="page-title page-title-panel mb-3"><div><p class="eyebrow">AI Configuration</p><h1 class="h3">DeepSeek 配置</h1><p class="text-secondary mb-0">仅管理员可查看和修改，保存后立即用于后续饮食推荐。</p></div></div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="alert alert-warning" th:if="${!encryptionAvailable}">未配置 AI_CONFIG_ENCRYPTION_KEY，不能保存或读取数据库中的 API Key。</div>
+    <form class="card form-card" th:action="@{/admin/ai-config}" th:object="${config}" method="post">
+        <div class="card-body"><div class="row g-3">
+            <div class="col-md-6"><label class="form-label">服务商</label><input class="form-control" th:field="*{providerName}" readonly></div>
+            <div class="col-md-6"><label class="form-label">模型名称</label><input class="form-control" th:field="*{modelName}" required></div>
+            <div class="col-12"><label class="form-label">API Key</label><input class="form-control" th:field="*{apiKey}" required autocomplete="off"></div>
+            <div class="col-md-8"><label class="form-label">接口地址</label><input class="form-control" th:field="*{baseUrl}" required></div>
+            <div class="col-md-4"><label class="form-label">超时（秒）</label><input class="form-control" th:field="*{timeoutSeconds}" type="number" min="1" max="120" required></div>
+        </div><div class="mt-4"><button class="btn btn-success" type="submit" th:disabled="${!encryptionAvailable}">保存并立即生效</button><button class="btn btn-outline-success ms-2" type="submit" formaction="/admin/ai-config/test">测试当前连接</button><a class="btn btn-outline-secondary ms-2" th:href="@{/admin}">返回后台</a></div></div>
+    </form>
+</main>
+</body></html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 - 慢性病饮食助手</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <section class="page-hero dashboard-hero mb-4">
+        <div>
+            <p class="eyebrow">Health Workbench</p>
+            <h1>慢性病饮食推荐管理系统</h1>
+            <p>集中管理健康档案、检查指标、饮食推荐和历史记录，快速形成日常饮食管理闭环。</p>
+        </div>
+        <div class="hero-actions">
+            <a class="btn btn-light" th:href="@{/profiles/new}">新建档案</a>
+            <a class="btn btn-outline-success" th:href="@{/indicators}">记录指标</a>
+            <a class="btn btn-success" th:href="@{/recommendations}">生成推荐</a>
+        </div>
+    </section>
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <span>健康档案</span>
+                    <strong th:text="${profileCount}">0</strong>
+                    <a th:href="@{/profiles}" class="stretched-link">管理档案</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <span>指标记录</span>
+                    <strong th:text="${indicatorCount}">0</strong>
+                    <a th:href="@{/indicators}" class="stretched-link">查看趋势</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <span>推荐记录</span>
+                    <strong th:text="${recordCount}">0</strong>
+                    <a th:href="@{/records}" class="stretched-link">查看历史</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <span>食物库</span>
+                    <strong th:text="${foodCount}">0</strong>
+                    <a th:href="@{/foods}" class="stretched-link">维护食物</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="mt-3 mb-3">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Features</p>
+                <h2 class="h5">功能导航</h2>
+            </div>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>健康档案</h3>
+                <p>维护患者基础信息、身高体重和慢性病类型，作为生成饮食建议的基础资料。</p>
+                <a class="feature-link" th:href="@{/profiles}">管理档案</a>
+            </div>
+            <div class="feature-card">
+                <h3>指标趋势</h3>
+                <p>记录血糖、血压、血脂、尿酸和 BMI，查看趋势图并识别最近异常指标。</p>
+                <a class="feature-link" th:href="@{/indicators}">查看趋势</a>
+            </div>
+            <div class="feature-card">
+                <h3>食物库</h3>
+                <p>维护食物分类、营养标签、适宜疾病和禁忌疾病，为推荐结果提供食物依据。</p>
+                <a class="feature-link" th:href="@{/foods}">维护食物</a>
+            </div>
+            <div class="feature-card">
+                <h3>饮食推荐</h3>
+                <p>结合健康档案和检查指标，生成风险判断、饮食禁忌、推荐食物和一周食谱。</p>
+                <a class="feature-link" th:href="@{/recommendations}">生成推荐</a>
+            </div>
+            <div class="feature-card">
+                <h3>推荐历史</h3>
+                <p>查看已生成的推荐详情，便于对比不同时间的指标变化和饮食调整方案。</p>
+                <a class="feature-link" th:href="@{/records}">查看历史</a>
+            </div>
+            <div class="feature-card">
+                <h3>用户信息</h3>
+                <p>维护当前登录用户的姓名、电话和密码，保证账号资料完整可用。</p>
+                <a class="feature-link" th:href="@{/account}">维护账号</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-3 mt-1">
+        <div class="col-lg-7">
+            <section class="card h-100">
+                <div class="card-body">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Recent</p>
+                            <h2 class="h5">最近推荐</h2>
+                        </div>
+                        <a class="btn btn-sm btn-outline-success" th:href="@{/records}">全部历史</a>
+                    </div>
+                    <div th:if="${latestRecord != null}" class="recent-record">
+                        <div>
+                            <strong th:text="${latestRecord.patientName}">患者姓名</strong>
+                            <p class="mb-1 text-secondary" th:text="'生成时间：' + ${#temporals.format(latestRecord.createdAt, 'yyyy-MM-dd HH:mm')}">生成时间</p>
+                            <p class="mb-0 small text-secondary" th:text="${latestRecord.indicators}">指标摘要</p>
+                        </div>
+                        <a class="btn btn-success" th:href="@{/records/{id}(id=${latestRecord.id})}">查看详情</a>
+                    </div>
+                    <div th:if="${latestRecord == null}" class="empty-state">
+                        <h3>还没有推荐记录</h3>
+                        <p>输入检查指标后，系统会生成饮食禁忌、推荐原则和一周食谱。</p>
+                        <a class="btn btn-success" th:href="@{/recommendations}">生成第一条推荐</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="card h-100">
+                <div class="card-body">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Indicators</p>
+                            <h2 class="h5">最近指标</h2>
+                        </div>
+                        <span class="badge text-bg-light" th:text="${latestIndicatorAbnormalCount} + ' 项异常'">0 项异常</span>
+                    </div>
+                    <div th:if="${latestIndicator != null}">
+                        <p class="mb-2" th:text="'记录日期：' + ${latestIndicator.recordDate}">记录日期</p>
+                        <div class="indicator-mini-grid">
+                            <span th:text="${latestIndicator.fastingGlucose != null ? '血糖 ' + latestIndicator.fastingGlucose : '血糖 -'}"></span>
+                            <span th:text="${'血压 ' + (latestIndicator.systolicPressure != null ? latestIndicator.systolicPressure : '-') + '/' + (latestIndicator.diastolicPressure != null ? latestIndicator.diastolicPressure : '-')}"></span>
+                            <span th:text="${latestIndicator.uricAcid != null ? '尿酸 ' + latestIndicator.uricAcid : '尿酸 -'}"></span>
+                            <span th:text="${latestIndicator.bmi() != null ? 'BMI ' + latestIndicator.bmi() : 'BMI -'}"></span>
+                        </div>
+                    </div>
+                    <div class="empty-state py-3" th:if="${latestIndicator == null}">
+                        <h3>还没有指标记录</h3>
+                        <p>录入最近一次检查结果后，首页会显示趋势提醒。</p>
+                    </div>
+                    <ul class="reminder-list mt-3">
+                        <li th:each="warning : ${indicatorWarnings}" th:text="${warning}"></li>
+                    </ul>
+                    <div class="quick-actions">
+                        <a class="btn btn-outline-success" th:href="@{/indicators}">查看趋势</a>
+                        <a class="btn btn-outline-secondary" th:href="@{/recommendations(useLatestIndicator=true)}">带入推荐</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-lg-8" th:if="${hasChart}">
+            <section class="card h-100">
+                <div class="card-body">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Indicators</p>
+                            <h2 class="h5">最新检查指标</h2>
+                        </div>
+                    </div>
+                    <canvas id="indicatorChart" style="max-height:350px;"></canvas>
+                </div>
+            </section>
+        </div>
+        <div th:class="${hasChart} ? 'col-lg-4' : 'col-lg-12'">
+            <section class="card h-100">
+                <div class="card-body">
+                    <p class="eyebrow">Workflow</p>
+                    <h2 class="h5">核心流程</h2>
+                    <ol class="workflow-list">
+                        <li>维护健康档案，记录基础信息和慢性病类型。</li>
+                        <li>录入检查指标，生成饮食禁忌、推荐食物和食谱。</li>
+                        <li>查看历史记录，根据指标变化持续调整饮食。</li>
+                    </ol>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/vendor/chart/chart.umd.min.js}"></script>
+<script th:if="${hasChart}" th:inline="javascript">
+    var chartLabels = JSON.parse([[${chartLabels}]]);
+    var chartValues = JSON.parse([[${chartValues}]]);
+    var chartColors = JSON.parse([[${chartColors}]]);
+    new Chart(document.getElementById('indicatorChart'), {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: '指标值',
+                data: chartValues,
+                backgroundColor: chartColors,
+                borderColor: chartColors.map(function(c) { return c.replace('0.7', '1'); }),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: false, title: { display: true, text: '数值' } },
+                x: { title: { display: true, text: '指标' } }
+            }
+        }
+    });
+</script>
+</body>
+</html>

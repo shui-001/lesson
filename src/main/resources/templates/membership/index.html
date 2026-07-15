@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成为会员 - 慢性病饮食助手</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div class="page-title page-title-panel mb-3">
+        <div>
+            <p class="eyebrow">Membership</p>
+            <h1 class="h3 mb-0">成为会员</h1>
+            <p class="text-secondary mb-0">饮食推荐为会员专属功能。支付后提交确认，管理员审核通过后即可使用。</p>
+        </div>
+        <a class="btn btn-outline-success" th:href="@{/dashboard}">返回首页</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card h-100 membership-card">
+                <div class="card-body">
+                    <p class="eyebrow">Member Feature</p>
+                    <h2 class="h4">开通后可使用饮食推荐</h2>
+                    <p class="text-secondary">会员开通后，可以根据健康档案和检查指标生成饮食禁忌、推荐食物、饮食原则和一周食谱。</p>
+                    <div class="membership-status mb-3" th:if="${isMember}">
+                        <strong>会员已开通</strong>
+                        <span>当前账号已经可以使用饮食推荐功能。</span>
+                    </div>
+                    <div class="membership-status pending mb-3" th:if="${!isMember && latestRequest != null && latestRequest.status == 'PENDING'}">
+                        <strong>等待管理员确认</strong>
+                        <span>你已提交支付确认，请等待管理员审核。</span>
+                    </div>
+                    <div class="membership-status mb-3" th:if="${!isMember && (latestRequest == null || latestRequest.status != 'PENDING')}">
+                        <strong>尚未开通会员</strong>
+                        <span>点击下方按钮查看收款码并提交已支付确认。</span>
+                    </div>
+                    <button class="btn btn-success"
+                            type="button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#paymentModal"
+                            th:disabled="${isMember || (latestRequest != null && latestRequest.status == 'PENDING')}">
+                        成为会员
+                    </button>
+                    <a class="btn btn-outline-secondary ms-2" th:href="@{/recommendations}">前往饮食推荐</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="eyebrow">Process</p>
+                    <h2 class="h5">开通流程</h2>
+                    <ol class="workflow-list">
+                        <li>点击“成为会员”，弹出微信收款码。</li>
+                        <li>扫码支付后，点击“已支付”。</li>
+                        <li>管理员在后台确认收款。</li>
+                        <li>确认后会员功能正式开通。</li>
+                    </ol>
+                    <div class="feature-note">系统不会自动查询微信支付结果，必须由管理员人工确认后才会开通会员。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered payment-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5">微信支付</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body payment-modal-body text-center">
+                <img class="payment-code"
+                     th:src="@{/images/wechat-payment.png}"
+                     alt="微信支付收款码"
+                     style="display:block;width:260px;max-width:100%;height:auto;max-height:420px;margin:0 auto;object-fit:contain;">
+                <p class="text-secondary mt-3 mb-0">扫码完成支付后，点击“已支付”等待管理员确认。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">取消</button>
+                <form th:action="@{/membership/paid}" method="post">
+                    <button class="btn btn-success" type="submit">已支付</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

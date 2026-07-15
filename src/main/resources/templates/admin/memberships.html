@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会员中心 - 慢性病饮食助手</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-4">
+    <div class="page-title page-title-panel mb-3">
+        <div>
+            <p class="eyebrow">Membership</p>
+            <h1 class="h3 mb-0">会员中心</h1>
+            <p class="text-secondary mb-0">管理用户会员申请。用户点击“已支付”后会出现在这里，管理员确认收款后开通会员。</p>
+        </div>
+        <a class="btn btn-outline-success" th:href="@{/admin}">返回后台</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="card" th:if="${!requests.isEmpty()}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>申请ID</th>
+                    <th>用户</th>
+                    <th>姓名</th>
+                    <th>电话</th>
+                    <th>提交时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="request : ${requests}">
+                    <td th:text="${request.id}"></td>
+                    <td>
+                        <strong th:text="${request.username}"></strong>
+                        <div class="text-secondary small" th:text="'用户ID：' + ${request.userId}"></div>
+                    </td>
+                    <td th:text="${request.realName}"></td>
+                    <td th:text="${request.phone}"></td>
+                    <td th:text="${#temporals.format(request.paidAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td><span class="badge text-bg-warning">待确认</span></td>
+                    <td>
+                        <form th:action="@{/admin/memberships/{id}/approve(id=${request.id})}"
+                              method="post"
+                              onsubmit="return confirm('确认该用户已经支付，并开通会员吗？')">
+                            <button class="btn btn-sm btn-success" type="submit">确认已支付</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" th:if="${requests.isEmpty()}">
+        <div class="empty-state">
+            <h3>暂无待确认申请</h3>
+            <p>用户提交“已支付”后，新的会员申请会显示在这里。</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>
